@@ -25,58 +25,62 @@
   --paper:#FFFFFF;
   --go:#1E7F52;
   --glow:#46D18A;
+  --ease:cubic-bezier(.22,1,.36,1);
 }
 *,*::before,*::after{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;font-family:"Archivo",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:1.0625rem;line-height:1.6;color:var(--ink);background:var(--concrete);-webkit-font-smoothing:antialiased}
 a{color:inherit}
 :focus-visible{outline:3px solid var(--go);outline-offset:3px}
-.skip{position:absolute;left:-9999px;top:1rem;z-index:20;background:var(--ink);color:#fff;padding:.6rem 1rem;font-weight:700}
+.skip{position:absolute;left:-9999px;top:1rem;z-index:20;background:var(--ink);color:#fff;padding:.5rem 1rem;font-weight:600}
 .skip:focus{left:1rem}
 .wrap{width:min(1120px,100% - 2.5rem);margin-inline:auto}
 
-h1,h2,h3{margin:0;font-weight:800;font-stretch:72%;line-height:1;text-wrap:balance}
-h2{font-size:clamp(2.2rem,4.2vw,3.2rem);margin-bottom:1rem}
-h3{font-size:1.45rem;line-height:1.1;margin-bottom:.5rem}
+h1,h2,h3{margin:0;font-weight:700;font-stretch:72%;line-height:1.05;text-wrap:balance}
+h2{font-size:clamp(2.25rem,4.2vw,3.25rem);margin-bottom:1rem}
+h3{font-size:1.4375rem;font-weight:600;line-height:1.15;margin-bottom:.5rem}
 
 /* Header and hero sit on a kraft carton */
 .carton{background-color:var(--kraft);background-image:repeating-linear-gradient(90deg,rgba(94,62,26,.07) 0 1px,transparent 1px 6px)}
 .top{display:flex;align-items:center;justify-content:space-between;gap:1.5rem;padding-block:1.25rem}
-.brand{display:inline-flex;align-items:center;gap:.65rem;text-decoration:none;font-weight:800;font-stretch:75%;font-size:1.4rem;line-height:1}
-.light{display:inline-block;flex:none;width:.75rem;height:.75rem;border-radius:50%;background:var(--glow);box-shadow:0 0 0 3px rgba(70,209,138,.22),0 0 16px 3px rgba(70,209,138,.6)}
-.nav{display:flex;align-items:center;gap:1.75rem;font-weight:600;font-size:.98rem}
+.brand{display:inline-flex;align-items:center;gap:.625rem;text-decoration:none;font-weight:700;font-stretch:75%;font-size:1.375rem;line-height:1}
+/* The "go" light: a flat dot, no glow */
+.light{display:inline-block;flex:none;width:.75rem;height:.75rem;border-radius:50%;background:var(--glow)}
+.carton .light{background:var(--go)}
+.nav{display:flex;align-items:center;gap:1.75rem;font-weight:500;font-size:.9375rem}
 .nav a{text-decoration:none}
 .nav a:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}
 .nav a.btn:hover{text-decoration:none}
 
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:3rem;padding:.7rem 1.3rem;border:2px solid var(--ink);border-radius:4px;font-weight:700;font-size:1rem;line-height:1.2;text-decoration:none;transition:background-color .15s ease,border-color .15s ease}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:3rem;padding:.75rem 1.25rem;border:2px solid var(--ink);border-radius:4px;font-weight:600;font-size:1rem;line-height:1.2;text-decoration:none;transition:background-color .16s var(--ease),border-color .16s var(--ease),transform .12s var(--ease)}
+.btn:active{transform:scale(.98)}
 .btn-ink{background:var(--ink);color:#fff}
 .btn-ink:hover{background:var(--go);border-color:var(--go)}
 .btn-line{background:transparent;color:var(--ink)}
 .btn-line:hover{background:rgba(23,48,41,.08)}
-.btn-sm{min-height:2.5rem;padding:.45rem 1rem;font-size:.95rem}
+.btn-sm{min-height:2.5rem;padding:.5rem 1rem;font-size:.9375rem}
 
 .hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:3.5rem;align-items:center;padding-block:3rem 5.5rem}
-.hero h1{font-size:clamp(2.8rem,6vw,5.2rem);font-weight:850;font-stretch:66%;line-height:.95;margin-bottom:1.5rem}
-.lead{max-width:33em;margin:0 0 2.25rem;font-size:1.18rem}
-.actions{display:flex;flex-wrap:wrap;gap:.8rem}
+.hero h1{font-size:clamp(2.75rem,6vw,5.25rem);font-weight:700;font-stretch:66%;line-height:1;margin-bottom:1.5rem}
+.lead{max-width:33em;margin:0 0 2.25rem;font-size:1.1875rem}
+.actions{display:flex;flex-wrap:wrap;gap:.75rem}
 
 /* The shipping label */
 .label-wrap{position:relative;justify-self:center;width:min(100%,25rem);margin-top:1.25rem}
 .label{background:var(--paper);border:2px solid var(--ink);transform:rotate(-1.75deg);box-shadow:0 2px 0 rgba(0,0,0,.06),0 22px 34px -20px rgba(74,44,12,.6)}
 .label dl{margin:0}
 .row{display:grid;grid-template-columns:7rem minmax(0,1fr);border-bottom:2px solid var(--ink)}
-.row dt,.row dd{margin:0;padding:.75rem .95rem}
-.row dt{font-weight:800;font-stretch:70%;font-size:1.08rem;line-height:1.3;border-right:2px solid var(--ink)}
-.row dd{font-size:.98rem;line-height:1.4}
-.code{padding:1.1rem 1.4rem .9rem}
+.row dt,.row dd{margin:0;padding:.75rem 1rem}
+.row dt{font-weight:700;font-stretch:70%;font-size:1.0625rem;line-height:1.3;border-right:2px solid var(--ink)}
+.row dd{font-size:1rem;line-height:1.4}
+.code{padding:1rem 1.5rem .75rem}
 .bars{height:4.25rem;background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 6px),repeating-linear-gradient(90deg,var(--ink) 0 1px,transparent 1px 5px),repeating-linear-gradient(90deg,var(--ink) 0 3px,transparent 3px 17px)}
-.code p{margin:.5rem 0 0;text-align:center;font-size:.85rem;font-weight:600;font-stretch:85%;letter-spacing:.2em}
-.tape{position:absolute;z-index:2;top:-1.15rem;left:50%;width:7.5rem;height:2.3rem;transform:translateX(-50%) rotate(3deg);background:rgba(255,255,255,.45);border-inline:1px dashed rgba(255,255,255,.7);box-shadow:0 1px 3px rgba(60,36,10,.15)}
+.code p{margin:.5rem 0 0;text-align:center;font-size:.875rem;font-weight:600;font-stretch:85%;letter-spacing:.2em}
+.tape{position:absolute;z-index:2;top:-1.125rem;left:50%;width:7.5rem;height:2.25rem;transform:translateX(-50%) rotate(3deg);background:rgba(255,255,255,.45);border-inline:1px dashed rgba(255,255,255,.7);box-shadow:0 1px 3px rgba(60,36,10,.15)}
 
 @media (prefers-reduced-motion:no-preference){
-  .label{animation:stick .75s cubic-bezier(.2,.85,.25,1) .15s both}
-  .tape{animation:tape .4s ease-out .75s both}
+  .label{animation:stick .7s var(--ease) .15s both}
+  .tape{animation:tape .4s var(--ease) .7s both}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 @keyframes stick{from{opacity:0;transform:translateY(-18px) rotate(-7deg) scale(1.04)}to{opacity:1;transform:rotate(-1.75deg)}}
@@ -85,31 +89,30 @@ h3{font-size:1.45rem;line-height:1.1;margin-bottom:.5rem}
 /* Sections */
 .band{padding-block:5.5rem}
 .band-white{background:#fff}
-.intro{max-width:34em;margin:0 0 3rem;font-size:1.12rem;color:var(--ink-soft)}
+.intro{max-width:34em;margin:0 0 3rem;font-size:1.125rem;color:var(--ink-soft)}
 
 .split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:1.5rem 4rem;align-items:start}
-.split p{max-width:36em;margin:0 0 1.1rem;font-size:1.12rem}
+.split p{max-width:36em;margin:0 0 1rem;font-size:1.125rem}
 .split p:last-child{margin-bottom:0}
 
 .points{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2.75rem 2.5rem}
-.points li{border-top:2px solid var(--ink);padding-top:1.1rem}
+.points li{border-top:2px solid var(--ink);padding-top:1rem}
 .points p,.steps p{margin:0;color:var(--ink-soft)}
 
 .steps{position:relative;list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2rem}
-.steps::before{content:"";position:absolute;top:1.2rem;left:1.25rem;right:12%;height:2px;background:repeating-linear-gradient(90deg,var(--ink) 0 9px,transparent 9px 16px);opacity:.35}
+.steps::before{content:"";position:absolute;top:calc(1.25rem - 1px);left:1.25rem;right:12%;height:2px;background:repeating-linear-gradient(90deg,var(--ink) 0 8px,transparent 8px 16px);opacity:.35}
 .steps li{position:relative}
-.num{position:relative;display:grid;place-items:center;width:2.5rem;height:2.5rem;margin-bottom:1.2rem;border-radius:50%;background:var(--ink);color:#fff;font-weight:800;font-stretch:75%;font-size:1.1rem}
+.num{position:relative;display:grid;place-items:center;width:2.5rem;height:2.5rem;margin-bottom:1.25rem;border-radius:50%;background:var(--ink);color:#fff;font-weight:700;font-stretch:75%;font-size:1.125rem;font-variant-numeric:tabular-nums}
 
 /* Contact */
 .dock{background:var(--ink);color:#C9D6CE;padding-block:6rem 5rem}
 .dock h2{color:#fff}
-.dock p{max-width:34em;margin:0 0 2.5rem;font-size:1.15rem}
-.mail{display:inline-flex;align-items:center;gap:.9rem;max-width:100%;color:#fff;text-decoration:none;font-weight:800;font-stretch:70%;font-size:clamp(1.4rem,4.8vw,3.1rem);line-height:1.15;overflow-wrap:anywhere}
-.mail:hover{color:var(--glow)}
-.mail .light{width:1rem;height:1rem}
-.phone{display:flex;align-items:center;gap:.9rem;width:fit-content;max-width:100%;margin-top:1.25rem;color:#fff;text-decoration:none;font-weight:800;font-stretch:70%;font-size:clamp(1.4rem,4.8vw,3.1rem);line-height:1.15}
-.phone:hover{color:var(--glow)}
-.phone .light{width:1rem;height:1rem}
+.dock p{max-width:34em;margin:0 0 2.5rem;font-size:1.125rem}
+.mail,.phone{display:flex;align-items:center;gap:1rem;width:fit-content;max-width:100%;color:#fff;text-decoration:none;font-weight:700;font-stretch:70%;line-height:1.15;transition:color .16s var(--ease)}
+.mail{font-size:clamp(1.5rem,4.8vw,3rem);overflow-wrap:anywhere}
+.phone{margin-top:1.25rem;font-size:clamp(1.5rem,4.8vw,3rem);font-variant-numeric:tabular-nums}
+.mail:hover,.phone:hover{color:var(--glow)}
+.mail .light,.phone .light{width:1rem;height:1rem}
 
 .foot{background:var(--ink);color:#9FB2A8;font-size:.9rem;padding-block:1.75rem;border-top:1px solid rgba(255,255,255,.12)}
 .foot .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.5rem 2rem}
@@ -162,10 +165,10 @@ h3{font-size:1.45rem;line-height:1.1;margin-bottom:.5rem}
         <span class="tape" aria-hidden="true"></span>
         <div class="label">
           <dl aria-label="How your products reach customers">
-            <div class="row"><dt>From</dt><dd>Brand or Authorized Distributor</dd></div>
+            <div class="row"><dt>From</dt><dd>Brand or authorized distributor</dd></div>
             <div class="row"><dt>To</dt><dd>Gatsby Ventures LLC</dd></div>
-            <div class="row"><dt>Then</dt><dd>List product on online retailers</dd></div>
-            <div class="row"><dt>Deliver to</dt><dd>Online Customers</dd></div>
+            <div class="row"><dt>Then</dt><dd>Amazon, Walmart and eBay</dd></div>
+            <div class="row"><dt>Deliver to</dt><dd>Online customers</dd></div>
             <div class="row"><dt>Contents</dt><dd>New, authentic product</dd></div>
           </dl>
           <div class="code" aria-hidden="true"><div class="bars"></div><p>gatsbyventuresllc.com</p></div>
@@ -187,12 +190,12 @@ h3{font-size:1.45rem;line-height:1.1;margin-bottom:.5rem}
   <section class="band band-white" id="standards" aria-labelledby="standards-title">
     <div class="wrap">
       <h2 id="standards-title">Our standards</h2>
-      <p class="intro">How we handle your products and your brand across online marketplaces.</p>
+      <p class="intro">How we handle your products and your brand across online marketplaces</p>
       <ul class="points">
         <li><h3>Your pricing stays intact</h3><p>We follow MAP and reseller policies, and we don't race to the bottom on price.</p></li>
         <li><h3>Authentic, documented product</h3><p>We buy new product from brands and their authorized distributors, and we keep the invoice for every purchase.</p></li>
         <li><h3>Listings that look right</h3><p>We check titles, images and descriptions on every product we sell, and we report errors to the marketplace to get them corrected.</p></li>
-        <li><h3>The Value We Bring</h3><p>Gatsby Ventures makes a commitment to grow the brand's presence by analyzing product listings. We provide feedback to brands by asking questions such as: Is the product catalog organized? Are sellers destroying the price? Could certain products be bundled? Are product images detailed and to the point?</p></li>
+        <li><h3>Feedback on your catalog</h3><p>We review your listings and tell you what we find, like a disorganized catalog, sellers undercutting price, products worth bundling or images that need more detail.</p></li>
         <li><h3>Steady reorders</h3><p>We start with an opening order, watch sell-through closely, and reorder on a regular schedule as products sell.</p></li>
         <li><h3>Marketplace insight</h3><p>We track pricing, reviews and sales on your listings and share what we see, so you know how your products are doing on each marketplace.</p></li>
       </ul>
@@ -204,9 +207,9 @@ h3{font-size:1.45rem;line-height:1.1;margin-bottom:.5rem}
       <h2 id="how-title">How it works</h2>
       <p class="intro">What it looks like to open a wholesale account</p>
       <ol class="steps">
-        <li><span class="num" aria-hidden="true">1</span><h3>Send your catalog</h3><p>Email your full price tiered product catalog including wholesale pricing and minimum order quantities.</p></li>
+        <li><span class="num" aria-hidden="true">1</span><h3>Send your catalog</h3><p>Email your full product catalog with wholesale pricing, price tiers and minimum order quantities.</p></li>
         <li><span class="num" aria-hidden="true">2</span><h3>Set up the account</h3><p>We complete your new account forms and provide the business documents your team needs.</p></li>
-        <li><span class="num" aria-hidden="true">3</span><h3>Place an opening order</h3><p>We place an order, prep it to send to the market for fulfillment.</p></li>
+        <li><span class="num" aria-hidden="true">3</span><h3>Place an opening order</h3><p>We place the order and prep it to ship to marketplace fulfillment centers.</p></li>
         <li><span class="num" aria-hidden="true">4</span><h3>Reorder and grow</h3><p>Products that sell get reordered on a set schedule, and we add more of your line over time.</p></li>
       </ol>
     </div>
@@ -214,7 +217,7 @@ h3{font-size:1.45rem;line-height:1.1;margin-bottom:.5rem}
 
   <section class="dock" id="contact" aria-labelledby="contact-title">
     <div class="wrap">
-      <h2 id="contact-title">Send us your catalog!</h2>
+      <h2 id="contact-title">Send us your catalog</h2>
       <p>Email your company name, product catalog and wholesale terms. Brands interested in an authorized reseller relationship are welcome to reach out too.</p>
       <a class="mail" href="mailto:info@gatsbyventuresllc.com?subject=Wholesale%20account%20inquiry"><span class="light" aria-hidden="true"></span>info@gatsbyventuresllc.com</a>
       <a class="phone" href="tel:+19733489559"><span class="light" aria-hidden="true"></span>1 (973) 348-9559</a>
