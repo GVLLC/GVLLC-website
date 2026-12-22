@@ -26,10 +26,11 @@
   --go:#1E7F52;
   --glow:#46D18A;
   --ease:cubic-bezier(.22,1,.36,1);
+  --rail:clamp(5.5rem,10vw,10rem);
 }
 *,*::before,*::after{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;font-family:"Archivo",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:1.0625rem;line-height:1.6;color:var(--ink);background:var(--concrete);-webkit-font-smoothing:antialiased}
+body{margin:0;padding-left:var(--rail);font-family:"Archivo",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:1.0625rem;line-height:1.6;color:var(--ink);background:var(--concrete);-webkit-font-smoothing:antialiased}
 a{color:inherit;-webkit-tap-highlight-color:transparent}
 p{text-wrap:pretty}
 ::selection{background:var(--ink);color:#fff}
@@ -45,7 +46,8 @@ h2{font-size:clamp(2.25rem,4.2vw,3.25rem);margin-bottom:1rem}
 h3{font-size:1.4375rem;font-weight:600;line-height:1.15;margin-bottom:.5rem}
 
 /* Header and hero sit on a kraft carton */
-.carton{background-color:var(--kraft);background-image:repeating-linear-gradient(90deg,rgba(94,62,26,.07) 0 1px,transparent 1px 6px)}
+.carton{overflow-x:clip;background-color:var(--kraft);background-image:repeating-linear-gradient(90deg,rgba(94,62,26,.07) 0 1px,transparent 1px 6px)}
+main>.carton{margin-top:-1px} /* hides a hairline between header and hero at fractional zoom */
 .top{display:flex;align-items:center;justify-content:space-between;gap:1.5rem;padding-block:1.25rem}
 .brand{display:inline-flex;align-items:center;gap:.625rem;text-decoration:none;font-weight:700;font-stretch:75%;font-size:1.375rem;line-height:1}
 /* The "go" light: a flat dot, no glow */
@@ -74,7 +76,8 @@ h3{font-size:1.4375rem;font-weight:600;line-height:1.15;margin-bottom:.5rem}
 .actions{display:flex;flex-wrap:wrap;gap:.75rem}
 
 /* The shipping label */
-.label-wrap{position:relative;justify-self:center;width:min(100%,25rem);margin-top:1.25rem}
+.label-spot{justify-self:center;width:min(100% - 4rem,25rem);margin:1.25rem 4rem 0 0}
+.label-wrap{position:relative}
 .label{background:var(--paper);border:2px solid var(--ink);transform:rotate(-1.75deg);box-shadow:0 2px 0 rgba(0,0,0,.06),0 22px 34px -20px rgba(74,44,12,.6)}
 .label dl{margin:0}
 .row{display:grid;grid-template-columns:7rem minmax(0,1fr);border-bottom:2px solid var(--ink)}
@@ -86,13 +89,98 @@ h3{font-size:1.4375rem;font-weight:600;line-height:1.15;margin-bottom:.5rem}
 .code p{margin:.5rem 0 0;text-align:center;font-size:.875rem;font-weight:600;font-stretch:85%;letter-spacing:.2em}
 .tape{position:absolute;z-index:2;top:-1.125rem;left:50%;width:7.5rem;height:2.25rem;transform:translateX(-50%) rotate(3deg);background:rgba(255,255,255,.45);border-inline:1px dashed rgba(255,255,255,.7);box-shadow:0 1px 3px rgba(60,36,10,.15)}
 
+/* The packer who carries the label in and slaps it on.
+   Everything shares one clock: walk in 0-38%, lean back 38-48%, jump, slap at 60%, land 71%.
+   Without motion, the finished pose is what shows. */
+.label-wrap{--clock:2.7s}
+.crew{position:absolute;z-index:4;right:-4.25rem;bottom:-1.75rem;width:6rem;height:10rem;pointer-events:none}
+.packer{position:absolute;inset:0;width:100%;height:100%;overflow:visible;transform-origin:50% 100%}
+.packer-shadow{position:absolute;right:.5rem;bottom:-.35rem;width:4.75rem;height:.7rem;border-radius:50%;background:rgba(74,44,12,.35)}
+.packer .arm{transform-origin:64px 84px}
+.packer .arm-front{transform:rotate(8deg)}
+.packer .arm-back{transform:rotate(-62deg)}
+.packer .leg{transform-origin:62px 128px}
+.packer .eye{transform-origin:49px 39px}
+.smack{position:absolute;pointer-events:none;z-index:3;right:-2.25rem;bottom:8rem;width:7rem;height:7rem;opacity:0}
+.dust i{position:absolute;left:var(--x);top:var(--y);width:var(--s);height:var(--s);margin:calc(var(--s)/-2);border-radius:50%;background:#EBD3AF;opacity:0}
+/* On wide screens the same worker leaves the label to run the tape gun in the left rail */
+.label-spot.away .crew{translate:60vw 0;scale:-1 1}
+
 @media (prefers-reduced-motion:no-preference){
-  .label{animation:stick .7s var(--ease) .15s both}
-  .tape{animation:tape .4s var(--ease) .7s both}
+  .label-wrap{animation:walk-in var(--clock) both}
+  .label{animation:slap var(--clock) both}
+  .tape{animation:tape .35s var(--ease) calc(var(--clock)*.67) both}
+  .crew{transition:translate .6s cubic-bezier(.3,.6,.5,1) .3s,scale .12s ease-out .8s}
+  .label-spot.away .crew{transition:translate .6s cubic-bezier(.5,0,.8,.5) .08s,scale .12s ease-out}
+  .packer{animation:hop var(--clock) both}
+  .packer-shadow{animation:hop-shadow var(--clock) both}
+  .packer .bob{animation:bob calc(var(--clock)*.0479) ease-in-out 8 alternate}
+  .packer .arm-front{animation:arm-front var(--clock) both}
+  .packer .arm-back{animation:arm-back var(--clock) both}
+  .packer .leg-a{animation:leg-a var(--clock) both}
+  .packer .leg-b{animation:leg-b var(--clock) both}
+  .packer .eye{animation:blink 5.6s 3.4s infinite}
+  .smack{animation:smack .38s ease-out calc(var(--clock)*.598) both}
+  .dust i{animation:dust .6s cubic-bezier(.15,.7,.4,1) calc(var(--clock)*.6) both}
+  /* Held until the label is on screen; on phones it starts below the fold */
+  .label-spot.hold *{animation-play-state:paused}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-@keyframes stick{from{opacity:0;transform:translateY(-18px) rotate(-7deg) scale(1.04)}to{opacity:1;transform:rotate(-1.75deg)}}
+@keyframes walk-in{0%{transform:translateX(75vw);animation-timing-function:cubic-bezier(.3,.5,.6,1)}38%,100%{transform:none}}
+@keyframes slap{
+  0%,38%{transform:translateY(-8px) rotate(4deg) scale(1.03);box-shadow:0 2px 0 rgba(0,0,0,.06),0 44px 44px -18px rgba(74,44,12,.45);animation-timing-function:ease-in-out}
+  49%,57%{transform:translateY(-14px) rotate(8deg) scale(1.05);box-shadow:0 2px 0 rgba(0,0,0,.06),0 54px 50px -18px rgba(74,44,12,.4);animation-timing-function:ease-in}
+  60%{transform:rotate(-3.5deg) scale(1.045,.93);box-shadow:0 2px 0 rgba(0,0,0,.06),0 6px 10px -6px rgba(74,44,12,.75);animation-timing-function:ease-out}
+  65%{transform:rotate(-.9deg) scale(.985,1.02)}
+  70%{transform:rotate(-2.1deg) scale(1.005,.997)}
+  76%,100%{transform:rotate(-1.75deg);box-shadow:0 2px 0 rgba(0,0,0,.06),0 22px 34px -20px rgba(74,44,12,.6)}
+}
+@keyframes hop{
+  0%,38%{transform:none;animation-timing-function:ease-out}
+  48%{transform:rotate(12deg) scale(1.1,.82);animation-timing-function:cubic-bezier(.2,.7,.4,1)}
+  57%{transform:translateY(-8rem) rotate(5deg) scale(.95,1.07);animation-timing-function:ease-in}
+  60%,63%{transform:translateY(-7.6rem) rotate(-9deg) scale(1.02,.98);animation-timing-function:cubic-bezier(.6,0,.9,.5)}
+  71%{transform:none;animation-timing-function:ease-out}
+  75%{transform:scale(1.12,.84);animation-timing-function:ease-in-out}
+  82%{transform:scale(.98,1.03)}
+  88%,100%{transform:none}
+}
+@keyframes hop-shadow{0%,48%{transform:none;opacity:1}57%,63%{transform:scale(.55);opacity:.5}71%,100%{transform:none;opacity:1}}
+@keyframes bob{to{transform:translateY(-5px)}}
+@keyframes arm-front{0%,38%{transform:rotate(14deg)}48%,55%{transform:rotate(150deg);animation-timing-function:ease-in}60%,64%{transform:rotate(4deg)}72%{transform:rotate(22deg)}84%,100%{transform:rotate(8deg)}}
+@keyframes arm-back{0%,38%{transform:rotate(-14deg)}48%{transform:rotate(-75deg)}57%{transform:rotate(-20deg)}71%{transform:rotate(-40deg)}84%,100%{transform:rotate(-62deg)}}
+@keyframes leg-a{0%,19%{transform:rotate(26deg)}9.5%,28.5%{transform:rotate(-26deg)}38%,48%{transform:none}57%,63%{transform:rotate(-34deg)}71%,100%{transform:none}}
+@keyframes leg-b{0%,19%{transform:rotate(-26deg)}9.5%,28.5%{transform:rotate(26deg)}38%,48%{transform:none}57%,63%{transform:rotate(24deg)}71%,100%{transform:none}}
+@keyframes blink{0%,2.4%,5%,7.4%,100%{transform:none}1.2%,6.2%{transform:scaleY(.1)}}
+@keyframes smack{0%{opacity:0;transform:scale(.4)}25%{opacity:1}60%{opacity:1}100%{opacity:0;transform:scale(1.15)}}
+@keyframes dust{0%{opacity:0;transform:scale(.3)}12%{opacity:.95}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.25)}}
 @keyframes tape{from{opacity:0;transform:translateX(-50%) rotate(3deg) scaleX(.15)}to{opacity:1;transform:translateX(-50%) rotate(3deg) scaleX(1)}}
+
+/* Left rail: an open carton that gets taped shut as the page scrolls. Drawn by the script at the end of the page. */
+.rail{position:fixed;z-index:5;inset:0 auto 0 0;width:var(--rail);overflow:hidden;background:var(--kraft);border-right:2px solid var(--ink);pointer-events:none}
+.rail svg{display:block;width:100%;height:100%}
+.rail text{font-family:"Archivo",system-ui,sans-serif;font-weight:700;font-stretch:75%;fill:var(--ink);opacity:.72}
+.rail .r-stamp text{fill:#fff;opacity:1;font-stretch:70%}
+.rail .r-stamp{transform-box:fill-box;transform-origin:center;opacity:0}
+.rail.sealed .r-stamp{opacity:1}
+.rail .r-crew{transform:translateY(-320px)}
+.rail.manned .r-crew{transform:none}
+.rail .r-cheer,.rail.sealed .r-push{visibility:hidden}
+.rail.sealed .r-cheer{visibility:visible}
+.rail.manned.sealed .r-tool{transform:translateY(9rem)}
+@media (prefers-reduced-motion:no-preference){
+  .rail .r-crew{transition:transform .25s ease-in}
+  .rail.manned .r-crew{transition:transform .5s cubic-bezier(.34,1.3,.64,1) .4s}
+  .rail .r-tool{transition:transform .3s ease-in}
+  .rail.sealed .r-stamp{animation:stamp .42s .16s both}
+  .rail.sealed svg{animation:thump .45s .3s}
+  .rail.sealed .r-jump{animation:cheer .7s .42s}
+  .rail.settled *{animation:none!important}
+}
+@keyframes stamp{0%{opacity:0;transform:scale(2.1) rotate(9deg);animation-timing-function:cubic-bezier(.6,0,.9,.4)}38%{opacity:1;transform:scale(.9);animation-timing-function:ease-out}66%{transform:scale(1.05)}100%{opacity:1;transform:none}}
+@keyframes thump{0%,100%{transform:none}18%{transform:translate(-3px,5px)}45%{transform:translate(2px,-2px)}70%{transform:translate(-1px,1px)}}
+@keyframes cheer{0%,50%,100%{transform:none}22%{transform:translateY(-16px)}72%{transform:translateY(-8px)}}
+@media print{.rail{display:none}body{padding-left:0}}
 
 /* Sections */
 .band{padding-block:5.5rem}
@@ -131,11 +219,19 @@ h3{font-size:1.4375rem;font-weight:600;line-height:1.15;margin-bottom:.5rem}
   .steps{grid-template-columns:repeat(2,minmax(0,1fr));gap:2.5rem 2rem}
   .steps::before{display:none}
 }
+@media (max-width:960px){
+  :root{--rail:4rem}
+  .hero{grid-template-columns:1fr;gap:3rem;padding-block:2rem 5rem}
+}
 @media (max-width:860px){
-  .hero{grid-template-columns:1fr;gap:3rem;padding-block:2rem 4.5rem}
   .split{grid-template-columns:1fr}
 }
 @media (max-width:640px){
+  :root{--rail:2rem}
+  .wrap{width:calc(100% - 2rem)}
+  .label-spot{width:min(100% - 2.5rem,25rem);margin-right:2.5rem}
+  .crew{right:-3rem;width:4.8rem;height:8rem}
+  .packer-shadow{right:.4rem;width:3.9rem}
   .nav a:not(.btn){display:none}
   .band{padding-block:4rem}
   .points,.steps{grid-template-columns:1fr;gap:2rem}
@@ -145,6 +241,8 @@ h3{font-size:1.4375rem;font-weight:600;line-height:1.15;margin-bottom:.5rem}
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
+
+<div class="rail" id="rail" aria-hidden="true"></div>
 
 <header class="carton">
   <div class="wrap top">
@@ -169,7 +267,8 @@ h3{font-size:1.4375rem;font-weight:600;line-height:1.15;margin-bottom:.5rem}
           <a class="btn btn-line" href="#how">How it works</a>
         </div>
       </div>
-      <div class="label-wrap">
+      <div class="label-spot" id="label-spot"><div class="label-wrap">
+        <span class="dust" aria-hidden="true"><i style="--x:4%;--y:2%;--s:1.5rem;--dx:-2.2rem;--dy:-1.6rem"></i><i style="--x:0%;--y:48%;--s:1.1rem;--dx:-2.6rem;--dy:.2rem"></i><i style="--x:3%;--y:98%;--s:1.7rem;--dx:-2.2rem;--dy:1.4rem"></i><i style="--x:50%;--y:100%;--s:1.3rem;--dx:-.4rem;--dy:2.1rem"></i><i style="--x:96%;--y:100%;--s:1.6rem;--dx:1.8rem;--dy:1.7rem"></i><i style="--x:98%;--y:3%;--s:1.4rem;--dx:2rem;--dy:-1.7rem"></i><i style="--x:62%;--y:0%;--s:1rem;--dx:.5rem;--dy:-2rem"></i></span>
         <span class="tape" aria-hidden="true"></span>
         <div class="label">
           <dl aria-label="How your products reach customers">
@@ -181,7 +280,67 @@ h3{font-size:1.4375rem;font-weight:600;line-height:1.15;margin-bottom:.5rem}
           </dl>
           <div class="code" aria-hidden="true"><div class="bars"></div><p>gatsbyventuresllc.com</p></div>
         </div>
-      </div>
+        <svg class="smack" viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="#173029" stroke-width="5" stroke-linecap="round"><path d="M50 22V6M30 30 18 18M22 50H6M30 70 18 82M50 78v16M70 30l12-12M70 70l12 12"/></svg>
+        <div class="crew" aria-hidden="true"><span class="packer-shadow"></span>
+        <svg class="packer" viewBox="0 0 120 200" aria-hidden="true" stroke="#173029" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+          <g class="bob">
+            <g class="arm arm-back">
+              <path d="M64 77H42a7 7 0 0 0 0 14h22z" fill="#DDE3DB"/>
+              <path d="M42 79H20v10h22z" fill="#8F5B38"/><circle cx="17" cy="84" r="7.5" fill="#8F5B38"/>
+            </g>
+            <g class="leg leg-b">
+              <path d="M56 124h17v56H56z" fill="#10231D"/>
+              <path d="M74 194H46c-3 0-4-3-3-6 2-6 8-7 13-10h18z" fill="#5E3E1A"/>
+            </g>
+            <g class="leg leg-a">
+              <path d="M53 124h19v56H53z" fill="#24483D"/>
+              <path d="M73 195H43c-3 0-4-3-3-6 2-6 8-7 13-10h20z" fill="#7A5226"/>
+            </g>
+            <path d="M46 82c0-9 7-14 17-14s18 6 18 16v26H46z" fill="#fff"/>
+            <path d="M46 98h35v34a6 6 0 0 1-6 6H52a6 6 0 0 1-6-6z" fill="#24483D"/>
+            <path d="M52 99V72M74 99V73" stroke="#24483D" stroke-width="7"/>
+            <path d="M52 108h13v11H52z" fill="none" stroke-width="2.5"/>
+            <path d="M56 58h15v13a7.500 7.500 0 0 1-15 0z" fill="#8F5B38"/>
+            <path d="M41 38c0-13 9-21 21-21s21 9 21 22-8 23-20 23c-11 0-19-5-20-13l-6-3z" fill="#8F5B38"/>
+            <path d="M82 34c3 9 0 18-6 22-3-5-5-10-5-17z" fill="#2B1B10"/>
+            <circle cx="70" cy="42" r="4.500" fill="#8F5B38" stroke-width="2.500"/>
+            <circle class="eye" cx="49" cy="39" r="2.600" fill="#173029" stroke="none"/>
+            <path d="M46 51c3 3 7 3 10 0" fill="none" stroke-width="2.500"/>
+            <path d="M42 30c0-13 9-20 21-20s21 8 21 21z" fill="#1E7F52"/>
+            <path d="M46 24c-9 0-17 2-21 6h22z" fill="#1E7F52"/>
+            <g class="arm arm-front">
+              <path d="M42 79H17v11h25z" fill="#8F5B38"/><circle cx="14" cy="84" r="8" fill="#8F5B38"/>
+              <path d="M66 76H42v16h24a8 8 0 0 0 0-16z" fill="#fff"/>
+            </g>
+          </g>
+        </svg></div>
+      </div></div>
+      <script>
+      (function (spot) {
+        var calm = matchMedia("(prefers-reduced-motion:reduce)");
+        spot.classList.add("hold");
+        new IntersectionObserver(function (seen, io) {
+          var now = seen[seen.length - 1];
+          var past = now.boundingClientRect.bottom < 0;
+          if (!now.isIntersecting && !past) return;
+          spot.classList.remove("hold");
+          io.disconnect();
+          /* Page opened further down: skip straight to the finished pose */
+          if (past) spot.getAnimations({ subtree: true }).forEach(function (a) { if (a.animationName !== "blink") a.finish(); });
+        }, { threshold: .5 }).observe(spot);
+
+        /* Point at the label and the worker pats it twice */
+        var hop = spot.querySelector(".packer"), arm = spot.querySelector(".arm-front"), label = spot.querySelector(".label"), pat;
+        spot.addEventListener("pointerenter", function () {
+          var intro = hop.getAnimations()[0];
+          if (calm.matches || spot.classList.contains("away") || (intro && intro.playState !== "finished") || (pat && pat.playState === "running")) return;
+          var up = "rotate(38deg)", down = "rotate(4deg)", rest = "rotate(8deg)";
+          pat = arm.animate({ transform: [rest, up, down, up, down, rest], offset: [0, .22, .4, .62, .8, 1], easing: ["ease-out", "ease-in", "ease-out", "ease-in", "ease-out"] }, 620);
+          var flat = "rotate(-1.75deg)", hit = "rotate(-2.2deg) scale(.99)";
+          label.animate({ transform: [flat, flat, hit, flat, hit, flat], offset: [0, .38, .43, .6, .83, 1] }, 620);
+        });
+      })(document.getElementById("label-spot"));
+      </script>
     </div>
   </section>
 
@@ -239,5 +398,187 @@ h3{font-size:1.4375rem;font-weight:600;line-height:1.15;margin-bottom:.5rem}
   </div>
 </footer>
 <script>document.getElementById("year").textContent = new Date().getFullYear();</script>
+<script>
+/* Left rail: a column of box flaps with a tape gun running down the centre seam. The gun glides after the scroll
+   position, each pair of flaps folds shut just ahead of it, and at the bottom of the page the box is sealed and stamped.
+   On wide screens the worker from the shipping label runs over to push the gun once scrolling starts.
+   Taping only moves when the visitor scrolls, so it stays on for reduced-motion visitors, without the glide. */
+(function () {
+  var rail = document.getElementById("rail");
+  var INK = "#173029", OPEN = 1.2; /* radians a flap stands open */
+  var calm = matchMedia("(prefers-reduced-motion:reduce)");
+  var spot = document.getElementById("label-spot"), legs = spot.querySelectorAll(".leg"), introDone = true;
+  var W, H, tapeW, gunLen, segH, pairs, tape, seam, gun, feet, bodies, worker, start;
+  var shown = null, sealed = false, manned = false, frame = 0, last = 0;
+
+  function rect(x, y, w, h, fill, extra) {
+    return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="' + fill + '" ' + (extra || "") + "/>";
+  }
+
+  function build() {
+    W = rail.clientWidth; H = rail.clientHeight;
+    tapeW = Math.round(W * .3);
+    worker = W >= 88; /* narrower rails show the tape gun on its own */
+    gunLen = tapeW * (worker ? 1.6 : 2.6);
+    var u = W * .0069;
+    start = worker ? Math.max(H * .1, 122 * u + tapeW * .3) : H * .1;
+    var n = Math.max(1, Math.round(H / Math.max(W * 1.9, 150)));
+    segH = H / n;
+    var c = W / 2, t = tapeW, line = Math.max(1, W * .012), i, y, words = "", flutes = "", goods = "", flaps = "";
+    for (i = 5.5; i < W; i += 6) flutes += "M" + i + " 0V" + H;
+    if (t >= 22) for (i = 90; i < H + 90; i += 190)
+      words += '<text font-size="' + t * .42 + '" text-anchor="middle" dominant-baseline="central" transform="translate(' + c + " " + i + ') rotate(90)">GATSBY VENTURES</text>';
+    /* Product packed inside: rows alternate between one wide box and two small ones */
+    var tones = ["#EDF0EB", "#1E7F52", "#D9B98F", "#EDF0EB", "#46D18A"], g = W * .03, rowH = W * .52;
+    var box = function (x, y, w, h, tone) {
+      goods += rect(x, y, w, h, tone, 'rx="2"') + rect(x + w * .18, y + h * .3, w * .64, h * .12, INK, 'opacity=".55"') + rect(x + w * .18, y + h * .52, w * .4, h * .08, INK, 'opacity=".35"');
+    };
+    for (i = 0; i * rowH < H; i++) {
+      y = i * rowH + g / 2;
+      if (i % 2) { box(W * .1, y, W * .39, rowH - g, tones[(i * 2) % 5]); box(W * .52, y, W * .38, rowH - g, tones[(i * 2 + 1) % 5]); }
+      else box(W * .1, y, W * .8, rowH - g, tones[i % 5]);
+    }
+    for (i = 0; i < n; i++) flaps += '<g><path fill="#120A03" opacity=".5"/><path fill="#C9A47A" stroke="#5E3E1A" stroke-width="' + line + '"/><path fill="#5E3E1A"/><path fill="#EBD0AB" stroke="#5E3E1A" stroke-width="' + line * .6 + '"/></g>';
+    rail.innerHTML =
+      '<svg viewBox="0 0 ' + W + " " + H + '"><defs>' +
+      '<linearGradient id="r-roll" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#B9B39F"/><stop offset=".4" stop-color="#FBF8EE"/><stop offset="1" stop-color="#A39C86"/></linearGradient>' +
+      '<clipPath id="r-tape">' + rect(0, 0, W, 0, INK) + "</clipPath></defs>" +
+      rect(0, 0, W, H, "#3A2610") + goods + rect(0, 0, W, H, "#1C1006", 'opacity=".5"') +
+      '<g id="r-flaps">' + flaps + "</g>" +
+      '<path id="r-seam" stroke="#5E3E1A" stroke-width="1.5"/>' +
+      '<g clip-path="url(#r-tape)">' + rect(c - t / 2, 0, t, H, "#fff", 'fill-opacity=".55"') +
+      '<path d="M' + (c - t / 2) + " 0V" + H + "M" + (c + t / 2) + " 0V" + H + '" stroke="#fff" stroke-opacity=".75"/>' + words + "</g>" +
+      '<g id="r-gun" stroke="' + INK + '" stroke-width="' + Math.max(1, t * .05) + '" stroke-linejoin="round" stroke-linecap="round">' +
+      (worker ? crew(BODY, u, t) : "") + '<g class="r-tool">' +
+      (worker ? '<path d="M' + -t * .5 + " " + t * .3 + "V" + -(t * .3 + 30 * u) + "H" + t * .5 + "V" + t * .3 + '" fill="none" stroke-width="' + t * .13 + '"/>'
+        : rect(-t * .22, t * 1.2, t * .44, t * 1.35, INK, 'rx="' + t * .2 + '"')) +
+      '<path d="M' + -t * .72 + " " + t * .1 + "h" + t * 1.44 + "v" + t * 1.05 + "l" + -t * .4 + " " + t * .4 + "h" + -t * .64 + "l" + -t * .4 + " " + -t * .4 + 'z" fill="#1E7F52"/>' +
+      rect(-t / 2, -t * .1, t, t * 1.05, "url(#r-roll)", 'rx="' + t * .1 + '"') +
+      "</g>" + (worker ? crew(ARMS, u, t) : "") + "</g>" + stamp(c) + "</svg>";
+    pairs = Array.prototype.map.call(rail.querySelectorAll("#r-flaps g"), function (p) { return p.children; });
+    tape = rail.querySelector("#r-tape rect");
+    seam = rail.querySelector("#r-seam");
+    gun = rail.querySelector("#r-gun");
+    feet = rail.querySelectorAll(".r-foot");
+    bodies = rail.querySelectorAll(".r-bob");
+    /* Redrawn after a resize: keep the stamp where it is instead of landing it again */
+    if (sealed) rail.classList.add("settled");
+    if (shown === null || calm.matches) shown = goal();
+    draw();
+  }
+
+  /* The worker from the front, feet at 0,0. Body sits behind the tape gun's handle, arms in front of it. */
+  var SKIN = "#8F5B38";
+  var BODY =
+    '<g class="r-foot"><path d="M-16-36h14v30h-14z" fill="#24483D"/><path d="M-19 0c-2-7 3-11 10-11s9 4 8 11z" fill="#7A5226"/></g>' +
+    '<g class="r-foot"><path d="M2-36h14v30H2z" fill="#24483D"/><path d="M1 0c-1-7 1-11 8-11s12 4 10 11z" fill="#7A5226"/></g>' +
+    '<g class="r-bob"><path d="M-21-34v-28c0-9 6-13 14-13H7c8 0 14 4 14 13v28z" fill="#fff"/>' +
+    '<path d="M-16-32v-25h32v25z" fill="#24483D"/><path d="M-12-56v-18M12-56v-18" stroke="#24483D" stroke-width="5"/><path d="M-7-51H7v9H-7z" fill="none"/>' +
+    '<circle cx="-19" cy="-88" r="4" fill="' + SKIN + '"/><circle cx="19" cy="-88" r="4" fill="' + SKIN + '"/>' +
+    '<path d="M-18-92c0-12 8-18 18-18s18 6 18 18c0 13-8 20-18 20s-18-7-18-20z" fill="' + SKIN + '"/>' +
+    '<circle cx="-7" cy="-87" r="2.2" fill="' + INK + '" stroke="none"/><circle cx="7" cy="-87" r="2.2" fill="' + INK + '" stroke="none"/><path d="M-5-80c3 3 7 3 10 0" fill="none"/>' +
+    '<path d="M-19-96c0-14 8-21 19-21s19 7 19 21z" fill="#1E7F52"/><path d="M-22-95c6-6 38-6 44 0-6 5-38 5-44 0z" fill="#1E7F52"/></g>';
+  function limb(d, hx, hy) {
+    return '<path d="' + d + '" fill="none" stroke-width="13"/><path d="' + d + '" fill="none" stroke="#fff" stroke-width="8.5"/><circle cx="' + hx + '" cy="' + hy + '" r="5.5" fill="' + SKIN + '"/>';
+  }
+  var ARMS = '<g class="r-bob"><g class="r-push">' + limb("M-20-64C-31-58-32-46-24-35", -20, -30) + limb("M20-64C31-58 32-46 24-35", 20, -30) + "</g>" +
+    '<g class="r-cheer">' + limb("M-20-64C-31-68-35-80-34-94", -34, -101) + limb("M20-64C31-68 35-80 34-94", 34, -101) + "</g></g>";
+  function crew(part, u, t) {
+    return '<g transform="translate(0 ' + -t * .3 + ") scale(" + u + ')" stroke-width="2.4"><g class="r-crew"><g class="r-jump">' + part + "</g></g></g>";
+  }
+
+  /* Reads across a wide rail and up a narrow one */
+  function stamp(c) {
+    var w = worker ? W * .84 : W * 2.6, h = worker ? W * .34 : W * .74, f = h * .66;
+    return '<g transform="translate(' + c + " " + H * .47 + ") rotate(" + (worker ? -11 : -90) + ')"><g class="r-stamp">' +
+      rect(-w / 2, -h / 2, w, h, "#1E7F52", 'rx="' + h * .12 + '" stroke="' + INK + '" stroke-width="' + h * .05 + '"') +
+      rect(-w / 2 + h * .11, -h / 2 + h * .11, w - h * .22, h * .78, "none", 'rx="' + h * .06 + '" stroke="#fff" stroke-width="' + h * .035 + '"') +
+      '<text font-size="' + f + '" text-anchor="middle" y="' + f * .35 + '" textLength="' + (w - h * .62) + '" lengthAdjust="spacingAndGlyphs">SEALED</text></g></g>';
+  }
+
+  /* One pair of flaps. The free edge moves toward the hinge and grows slightly as it lifts toward the viewer. */
+  function fold(i, lift) {
+    var y0 = i * segH + 1, y1 = (i + 1) * segH - 1, c = W / 2;
+    var x = c * Math.cos(lift), up = Math.sin(lift), grow = up * segH * .035, thick = up * W * .05, drop = up * W * .1;
+    var quad = function (a, b, dy) {
+      var one = function (m, k) {
+        return "M" + (m + k * a) + " " + (y0 - grow * a / (x || 1) + dy) + "L" + (m + k * b) + " " + (y0 - grow * b / (x || 1) + dy) +
+          "L" + (m + k * b) + " " + (y1 + grow * b / (x || 1) + dy) + "L" + (m + k * a) + " " + (y1 + grow * a / (x || 1) + dy) + "Z";
+      };
+      return one(0, 1) + one(W, -1);
+    };
+    var p = pairs[i];
+    p[0].setAttribute("d", lift ? quad(0, x + drop, drop) : "");
+    p[1].setAttribute("d", quad(0, x, 0));
+    p[2].setAttribute("d", quad(0, x, 0));
+    p[2].setAttribute("opacity", (up * .28).toFixed(3));
+    p[3].setAttribute("d", lift ? quad(x - thick * .2, x + thick, 0) : "");
+  }
+
+  /* Where the scroll position says the gun should be. A sealed box ignores the last few pixels of bounce. */
+  function goal() {
+    var max = document.documentElement.scrollHeight - innerHeight;
+    var p = max - scrollY < 2 ? 1 : Math.max(0, scrollY / max);
+    return sealed && p > .985 ? 1 : p;
+  }
+
+  function step(now) {
+    frame = 0;
+    var gap = goal() - shown, dt = last ? now - last : 16;
+    last = now;
+    if (calm.matches || Math.abs(gap) * H < .4) shown += gap;
+    else { shown += gap * (1 - Math.exp(-dt / 90)); frame = requestAnimationFrame(step); }
+    draw();
+  }
+
+  /* The worker is only ever in one place: beside the label, or on the tape gun */
+  function station() {
+    var on = worker && scrollY > (manned ? 40 : 80) && (introDone || spot.getBoundingClientRect().bottom < 0);
+    if (on === manned) return;
+    manned = on;
+    rail.classList.toggle("manned", on);
+    spot.classList.toggle("away", on);
+    if (!calm.matches) legs.forEach(function (leg, i) {
+      var a = "rotate(" + (i ? 30 : -30) + "deg)", b = "rotate(" + (i ? -30 : 30) + "deg)";
+      leg.animate({ transform: [a, b, a] }, { duration: 230, iterations: 3, delay: on ? 80 : 300 });
+    });
+  }
+
+  function draw() {
+    station();
+    if (sealed !== (shown === 1)) {
+      sealed = shown === 1;
+      rail.classList.remove("settled");
+      rail.classList.toggle("sealed", sealed);
+    }
+    var head = start + (H + tapeW * .2 - start) * shown, k;
+    for (var i = 0; i < pairs.length; i++) {
+      k = Math.min(1, Math.max(0, (i * segH - head - gunLen * .75) / (segH * .8)));
+      fold(i, OPEN * k * k * (3 - 2 * k));
+    }
+    seam.setAttribute("d", "M" + W / 2 + " 0V" + Math.min(head, H));
+    tape.setAttribute("height", Math.min(head, H));
+    gun.setAttribute("transform", "translate(" + W / 2 + " " + head + ")");
+    /* Steps follow the distance travelled, so the worker walks only while the gun moves */
+    var stride = sealed ? 0 : Math.sin(head / (W * .11));
+    feet.forEach(function (f, i) { f.setAttribute("transform", "translate(0 " + -Math.max(0, i ? stride : -stride) * 8 + ")"); });
+    bodies.forEach(function (b) { b.setAttribute("transform", "translate(0 " + -Math.abs(stride) * 2.5 + ")"); });
+  }
+
+  function queue() { if (!frame) { last = 0; frame = requestAnimationFrame(step); } }
+  addEventListener("scroll", queue, { passive: true });
+  new ResizeObserver(function () {
+    if (rail.clientWidth !== W || rail.clientHeight !== H) build(); else queue();
+  }).observe(rail);
+  new ResizeObserver(queue).observe(document.body);
+  var intro = spot.querySelector(".packer").getAnimations()[0];
+  if (intro && intro.playState !== "finished") {
+    introDone = false;
+    var arrived = function () { introDone = true; queue(); };
+    intro.finished.then(arrived, arrived);
+  }
+  build();
+})();
+</script>
 </body>
 </html>
